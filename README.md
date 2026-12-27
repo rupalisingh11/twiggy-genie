@@ -19,7 +19,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind i
 
 - Genie web app: https: https://twiggy-genie-16vx.onrender.com
 - MCP endpoint: ` https://twiggy-genie-16vx.onrender.com/mcp`
-- Test tokens: `POST https://twiggy-genie-iydn.onrender.com/api/eval/token` (see [Getting a test token](#getting-a-test-token))
+- Test tokens: `POST https://twiggy-genie-16VX.onrender.com/api/eval/token` (see [Getting a test token](#getting-a-test-token))
 
 It runs on Render's free plan with a Neon Postgres database (both in US West / Oregon). A scheduled ping keeps it
 awake until 31 January 2027; if it ever sleeps, the first request takes up to a minute while the instance wakes up.
