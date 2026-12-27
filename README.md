@@ -15,10 +15,10 @@ One Python service holds the three pieces the brief asks for:
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind it.
 
-**Live deployment:** https://twiggy-genie-iydn.onrender.com
+**Live deployment:**  https://twiggy-genie-16vx.onrender.com
 
-- Genie web app: https://twiggy-genie-iydn.onrender.com
-- MCP endpoint: `https://twiggy-genie-iydn.onrender.com/mcp`
+- Genie web app: https: https://twiggy-genie-16vx.onrender.com
+- MCP endpoint: ` https://twiggy-genie-16vx.onrender.com/mcp`
 - Test tokens: `POST https://twiggy-genie-iydn.onrender.com/api/eval/token` (see [Getting a test token](#getting-a-test-token))
 
 It runs on Render's free plan with a Neon Postgres database (both in US West / Oregon). A scheduled ping keeps it
