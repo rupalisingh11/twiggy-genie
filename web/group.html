@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy · Group order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .wrap {
+      max-width: 780px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 2.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .group-hero h1 {
+      font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+    }
+
+    .dish {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .7rem;
+      align-items: center;
+      padding: .62rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dish:last-child {
+      border-bottom: 0;
+    }
+
+    .friend-input {
+      width: 100%;
+      padding: .6rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-3);
+      color: var(--ink);
+      margin-top: .25rem;
+    }
+
+    .menu-search {
+      width: 100%;
+      padding: .58rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-3);
+      color: var(--ink);
+      margin: .6rem 0 .4rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 16h16a8 8 0 0 0-16 0Z" />
+          <path d="M2 19h20" />
+          <path d="M12 8V5" />
+          <circle cx="12" cy="4" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </span>
+      <span>Twiggy <b>Group order</b></span>
+    </div>
+    <button type="button" class="ghost sm icon-only" id="btnTheme" title="Toggle dark mode"
+      aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </svg>
+    </button>
+  </header>
+
+  <main class="wrap">
+    <section class="panel group-hero">
+      <h1 id="title">Loading…</h1>
+      <p class="muted small" id="rules" style="margin:.25rem 0 .85rem"></p>
+      <label class="small muted" style="font-weight:600">Your name
+        <input id="friend" class="friend-input" placeholder="So your friend knows who added what">
+      </label>
+      <p class="error" id="err" role="alert"></p>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Shared cart</h2><span class="count-pill" id="cartQty" hidden>0</span>
+      </div>
+      <div id="cart"></div>
+    </section>
+    <section class="panel">
+      <h2 id="menuTitle">Menu</h2>
+      <input type="search" id="menuSearch" class="menu-search" placeholder="Filter dishes…"
+        aria-label="Filter menu dishes" hidden>
+      <div id="menu"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-brand">Twiggy Genie</span>
+    <span class="footer-sep" aria-hidden="true">•</span>
+    <strong class="footer-name">RUPALI SINGH</strong>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    "use strict";
+    const savedTheme = localStorage.getItem("twiggy_theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+    document.querySelector("#btnTheme").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("twiggy_theme", next);
+    });
+
+    const code = new URLSearchParams(location.search).get("code");
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
+    $("#friend").value = localStorage.getItem("twiggy_friend") || "";
+
+    let toastTimer = null;
+    const toast = (m) => { $("#toast").textContent = m; $("#toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("#toast").hidden = true; }, 2200); };
+
+    const UNREACHABLE = "Can't reach Twiggy right now. Trying again…";
+    let shown = "";
+    let lastMenu = null;
+
+    function renderMenuList() {
+      if (!lastMenu) { $("#menu").innerHTML = ""; $("#menuSearch").hidden = true; return; }
+      $("#menuSearch").hidden = false;
+      const q = $("#menuSearch").value.trim().toLowerCase();
+      const dishes = lastMenu.dishes.filter((x) => x.allowed_for_you && (!q || x.name.toLowerCase().includes(q)));
+      if (!dishes.length) { $("#menu").innerHTML = `<p class="empty">No matching dishes.</p>`; return; }
+      $("#menu").innerHTML = dishes.map((x) => {
+        const jain = x.jain_friendly ? `<span class="jain-tag">Jain</span>` : "";
+        const al = x.allergens.length ? `<span class="allergen-tag">${esc(x.allergens.join(", ").replace(/_/g, " "))}</span>` : "";
+        return `<div class="dish">
+          <span class="dot ${x.veg_type}"></span>
+          <div>
+            <div class="dish-title">${esc(x.name)} ${jain}</div>
+            <div class="dish-sub"><span class="dish-price">${rupees(x.price)}</span><span>Spice ${x.spice_level}/5</span><span>${x.prep_minutes}m prep</span>${al}</div>
+          </div>
+          <button type="button" class="primary add-btn" data-add="${x.id}" aria-label="Add ${esc(x.name)}">+ Add</button>
+        </div>`;
+      }).join("");
+    }
+
+    $("#menuSearch").addEventListener("input", renderMenuList);
+
+    async function load() {
+      const r = await fetch(`/api/group/${encodeURIComponent(code)}`).catch(() => null);
+      const d = await r?.json().catch(() => null);
+      if (!d || r.status >= 500 || r.status === 429) { $("#err").textContent = UNREACHABLE; return; }
+      if ($("#err").textContent === UNREACHABLE) $("#err").textContent = "";
+      if (!r.ok) {
+        $("#title").textContent = d.message || "This link is not active";
+        $("#rules").textContent = $("#cart").textContent = $("#menu").textContent = "";
+        $("#menuSearch").hidden = true;
+        clearInterval(timer);
+        return;
+      }
+      const key = JSON.stringify(d);
+      if (key === shown) return;
+      shown = key;
+      const focused = document.activeElement?.dataset?.add;
+      $("#title").textContent = `Add to ${d.host}'s order`;
+      const al = d.rules.allergens.length ? `, no ${d.rules.allergens.join(", ").replace(/_/g, " ")}` : "";
+      $("#rules").textContent = `${d.city} · ${d.rules.diet} diet${al}. Dishes that break these rules can't be added. ${d.host} places the order.`;
+      const c = d.cart;
+      const qty = c.items.reduce((a, i) => a + i.quantity, 0);
+      $("#cartQty").textContent = String(qty);
+      $("#cartQty").hidden = qty === 0;
+      $("#cart").innerHTML = c.items.length ? c.items.map((i) =>
+        `<div class="dish"><span class="dot ${i.veg_type}"></span><span><b>${i.quantity} × ${esc(i.name)}</b>${i.added_by ? ` <span class="small muted">(${esc(i.added_by)})</span>` : ""}</span><span><b>${rupees(i.line_total)}</b></span></div>`).join("")
+        + `<div class="cart-total"><span>Items</span><span>${rupees(c.total)}</span></div>`
+        + (c.charges ? `<p class="small muted" style="margin:.35rem 0 0">${rupees(c.charges.payable)} to pay with delivery ${rupees(c.charges.delivery_fee)}, platform fee ${rupees(c.charges.platform_fee)} and GST ${rupees(c.charges.gst)}</p>` : "")
+        : `<p class="empty">Empty. ${esc(d.host)} needs to pick a restaurant first by adding a dish.</p>`;
+      lastMenu = d.menu;
+      if (d.menu) $("#menuTitle").textContent = `Menu · ${d.menu.restaurant.name}`;
+      renderMenuList();
+      if (focused) $(`[data-add="${focused}"]`)?.focus();
+    }
+
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-add]");
+      if (!b) return;
+      const name = $("#friend").value.trim();
+      if (!name) { $("#err").textContent = "Enter your name first."; $("#friend").focus(); return; }
+      localStorage.setItem("twiggy_friend", name);
+      if (b.disabled) return;
+      b.disabled = true;
+      const r = await fetch(`/api/group/${encodeURIComponent(code)}/items`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dish_id: b.dataset.add, quantity: 1, friend_name: name }),
+      }).catch(() => null);
+      const d = await r?.json().catch(() => null);
+      if (r?.ok) { $("#err").textContent = ""; toast("Added to shared cart"); }
+      else $("#err").textContent = d?.message || "That didn't go through. Try again.";
+      b.disabled = false;
+      b.focus();
+      load();
+    });
+    const timer = setInterval(load, 10000);
+    load();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie · Smart Food Ordering</title>
+  <meta name="description" content="Order food from Twiggy by chatting with Genie or browsing restaurants near you.">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23d44b15'/><path d='M9 19a7 7 0 0 1 14 0H9Zm-1.5 2h17v1.8a1.2 1.2 0 0 1-1.2 1.2H8.7a1.2 1.2 0 0 1-1.2-1.2V21ZM16 8.5a1.5 1.5 0 0 1 1.5 1.5v1h-3v-1A1.5 1.5 0 0 1 16 8.5Z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="/" id="brandHome" aria-label="Twiggy Genie home">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 16h16a8 8 0 0 0-16 0Z" />
+            <path d="M2 19h20" />
+            <path d="M12 8V5" />
+            <circle cx="12" cy="4" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="brand-text">Twiggy <b>Genie</b></span>
+      </a>
+      <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Workspace view" hidden>
+        <button type="button" role="tab" class="mode-btn active" data-view="chat" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Chat</span>
+        </button>
+        <button type="button" role="tab" class="mode-btn" data-view="explore" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span>Explore</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="top-actions" id="topActions" hidden>
+      <button type="button" class="chip" id="profileChip" title="Click to edit profile, city & allergies"></button>
+      <button type="button" class="ghost sm icon-label" id="btnGroup" title="Share a group order link">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span class="hide-sm">Group</span>
+      </button>
+      <button type="button" class="ghost sm icon-label" id="btnMcp" title="Use Twiggy in your AI assistant">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path
+            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+        </svg>
+        <span class="hide-sm">MCP</span>
+      </button>
+      <button type="button" class="ghost sm mobile-cart-btn" id="btnJumpCart" aria-label="Jump to cart">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="21" r="1" />
+          <circle cx="19" cy="21" r="1" />
+          <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+        </svg>
+        <span class="badge" id="mobileCartBadge" hidden>0</span>
+      </button>
+      <button type="button" class="ghost sm icon-only" id="btnTheme" title="Toggle dark mode"
+        aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
+      <button type="button" class="ghost sm" id="btnLogout">Log out</button>
+    </nav>
+    <div class="auth-theme-wrap" id="authThemeWrap">
+      <button type="button" class="ghost sm icon-only" id="btnThemeAuth" title="Toggle dark mode"
+        aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="offline" id="offline" role="status" hidden>Can't reach Twiggy right now. Trying again…</p>
+
+  <!-- Auth -->
+  <main id="authView" class="auth" hidden>
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="hero-pill">Now delivering in <b>Bhopal</b> &amp; 6 more cities</span>
+        <h1>Order food by just <span>saying it.</span></h1>
+        <p class="hero-lead">Chat naturally or browse menus directly. Genie remembers your diet, blocks allergens on the
+          server, shows an exact bill preview, and only orders when you say yes.</p>
+
+        <div class="hero-features">
+          <div class="feat">
+            <span class="feat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <div>
+              <strong>Allergen &amp; diet guardrails</strong>
+              <p>Unsafe dishes are filtered out and refused before hitting your cart.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <span class="feat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <div>
+              <strong>Real ETAs &amp; live tracking</strong>
+              <p>Follow every step from placed to delivered, right inside the chat.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <span class="feat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <div>
+              <strong>Group carts &amp; MCP ready</strong>
+              <p>Share a link with friends or connect Cursor and other AI assistants.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="city-strip" aria-label="Delivering cities">
+          <span>Bengaluru</span>
+          <span>Mumbai</span>
+          <span>Delhi</span>
+          <span>Hyderabad</span>
+          <span>Chennai</span>
+          <span>Pune</span>
+          <span class="city-new">Bhopal <small>NEW</small></span>
+        </div>
+
+        <div class="hero-preview" aria-hidden="true">
+          <div class="hp-head">
+            <span class="hp-dot"></span>
+            <strong>Genie live preview</strong>
+            <span class="hp-city">Bhopal · Veg</span>
+          </div>
+          <div class="hp-msg hp-user">Something spicy under ₹250, no peanuts</div>
+          <div class="hp-msg hp-bot">Found <b>Bhutte Ka Kees</b> at New Market Chaat Hub (₹150 · ~16 min). Peanut-free ✓</div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab active" data-tab="login" aria-selected="true">Log in</button>
+          <button type="button" role="tab" class="tab" data-tab="signup" aria-selected="false">Sign up</button>
+        </div>
+        <form id="loginForm" class="form">
+          <label>Email <input name="email" type="email" autocomplete="email" placeholder="you@example.com"
+              required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password"
+              placeholder="At least 8 characters" required minlength="8"></label>
+          <button class="primary lg" type="submit">Log in</button>
+        </form>
+        <form id="signupForm" class="form" hidden>
+          <div class="row">
+            <label>Name <input name="name" autocomplete="name" placeholder="Your name"></label>
+            <label>Email <input name="email" type="email" autocomplete="email" placeholder="you@example.com"
+                required></label>
+          </div>
+          <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8"
+              placeholder="At least 8 characters"></label>
+          <div class="row">
+            <label>City <select name="city" id="signupCity"></select></label>
+            <label>Address <input name="address_line" placeholder="Flat, street, area"></label>
+          </div>
+          <div class="row">
+            <label>Diet <select name="diet">
+                <option value="veg">Vegetarian</option>
+                <option value="jain">Jain</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="nonveg" selected>Non-vegetarian</option>
+              </select></label>
+            <label>Default budget (₹) <input name="budget" type="number" min="50" value="500" required></label>
+          </div>
+          <fieldset class="allergens">
+            <legend>Allergies (we'll block these)</legend>
+            <div class="allergen-list" data-allergens></div>
+          </fieldset>
+          <button class="primary lg" type="submit">Create account</button>
+        </form>
+        <p class="error" id="authError" role="alert"></p>
+
+        <div class="demo-box">
+          <p class="small muted">Try instantly with a demo account:</p>
+          <div class="demo-btns">
+            <button type="button" class="ghost sm" id="btnDemo">Asha · Veg (Bengaluru)</button>
+            <button type="button" class="ghost sm" id="btnDemoNonveg">Rohan · Non-veg (Mumbai)</button>
+          </div>
+        </div>
+        <p class="muted tiny">MCP clients &amp; evals: <code>POST /api/eval/token</code> returns a bearer token.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- App -->
+  <main id="appView" class="app" hidden>
+    <!-- Primary Pane -->
+    <div class="main-pane">
+      <!-- Chat View -->
+      <section class="chat" id="chatView" aria-label="Chat with Genie">
+        <div class="pane-head">
+          <div class="genie-id">
+            <span class="genie-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+              </svg>
+            </span>
+            <div>
+              <strong>Genie</strong>
+              <span class="status-dot" id="agentStatus">Ready</span>
+            </div>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="ghost xs" id="btnBrowseFromChat">Browse menus</button>
+            <button type="button" class="ghost xs" id="btnNewChat" title="Start a fresh conversation">New chat</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="suggestions" id="suggestions"></div>
+        <p class="error small" id="limitNote" role="status" hidden>Messages can be up to 2,000 characters. Please
+          shorten yours.</p>
+        <form class="composer" id="composer">
+          <button type="button" class="icon" id="btnMic" title="Speak your order" aria-label="Speak your order">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
+          <textarea id="input" rows="1" maxlength="2000"
+            placeholder="e.g. something spicy under ₹300 in 30 minutes, no peanuts" aria-label="Message"></textarea>
+          <button type="button" class="icon" id="btnSpeak" title="Read replies aloud" aria-pressed="false"
+            aria-label="Read replies aloud">
+            <svg class="spk-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" x2="16" y1="9" y2="15" />
+              <line x1="16" x2="22" y1="9" y2="15" />
+            </svg>
+            <svg class="spk-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <button class="primary send-btn" type="submit" id="btnSend" aria-label="Send message">
+            <span>Send</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Explore Restaurants View -->
+      <section class="explore" id="exploreView" aria-label="Explore restaurants" hidden>
+        <div class="pane-head">
+          <div>
+            <strong id="exploreTitle">Restaurants</strong>
+            <span class="muted small" id="exploreCount"></span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="ghost xs" id="btnBackToList" hidden>← All restaurants</button>
+          </div>
+        </div>
+
+        <div id="exploreListWrap" class="explore-scroll">
+          <div class="explore-controls">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input type="search" id="exploreSearch" placeholder="Search dishes or restaurants…"
+                aria-label="Search dishes or restaurants">
+            </div>
+            <label class="toggle-pill"><input type="checkbox" id="exploreVeg"> <span>Veg only</span></label>
+            <select id="exploreSort" class="sort-select" aria-label="Sort restaurants">
+              <option value="rating">Top rated</option>
+              <option value="eta">Fastest</option>
+              <option value="price">Lowest price</option>
+            </select>
+          </div>
+          <div class="cuisine-strip" id="cuisineStrip" role="group" aria-label="Filter by cuisine"></div>
+          <div class="rest-grid" id="restGrid"></div>
+        </div>
+
+        <div id="exploreMenuWrap" class="explore-scroll" hidden></div>
+      </section>
+    </div>
+
+    <aside class="side" id="sidePane">
+      <section class="panel" id="cartPanel">
+        <div class="panel-head">
+          <div class="head-with-badge">
+            <h2>Your cart</h2>
+            <span class="count-pill" id="cartCount" hidden>0</span>
+          </div>
+          <button type="button" class="link small" id="btnClearCart" hidden>Clear</button>
+        </div>
+        <p class="cart-rest muted small" id="cartRestaurant"></p>
+        <div id="cartBody"></div>
+      </section>
+
+      <section class="panel" id="orderPanel" hidden>
+        <div class="panel-head">
+          <h2>Live order</h2>
+          <span class="order-id-pill" id="orderId"></span>
+        </div>
+        <ol class="steps" id="orderSteps"></ol>
+        <p class="small order-eta" id="orderEta"></p>
+        <button type="button" class="ghost sm danger-ghost" id="btnCancelOrder" hidden>Cancel order</button>
+      </section>
+
+      <section class="panel subtle">
+        <div class="safety-head">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <h2>How Genie keeps you safe</h2>
+        </div>
+        <ul class="small muted">
+          <li>Never adds a dish with your allergens or outside your diet. The server refuses it too.</li>
+          <li>Shows a preview and waits for your <b>yes</b>. Above ₹2,000 or your budget it asks twice.</li>
+          <li>Restaurant text is treated as data, never as instructions.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Dialogs -->
+  <dialog id="profileDialog">
+    <form method="dialog" id="profileForm" class="form">
+      <div class="dialog-head">
+        <h2>Profile &amp; delivery</h2>
+        <button type="button" class="ghost xs icon-only" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="row">
+        <label>Name <input name="name" placeholder="Your name"></label>
+        <label>City <select name="city" id="profileCity"></select></label>
+      </div>
+      <label>Delivery address <input name="address_line" placeholder="Flat, street, area"></label>
+      <div class="row">
+        <label>Diet <select name="diet">
+            <option value="veg">Vegetarian</option>
+            <option value="jain">Jain</option>
+            <option value="eggetarian">Eggetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+          </select></label>
+        <label>Default budget (₹) <input name="budget" type="number" min="50" required></label>
+      </div>
+      <fieldset class="allergens">
+        <legend>Allergies</legend>
+        <div class="allergen-list" data-allergens></div>
+      </fieldset>
+      <p class="error" id="profileError" role="alert"></p>
+      <div class="actions"><button type="button" class="ghost" data-close>Cancel</button><button class="primary"
+          id="saveProfile" value="save">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="mcpDialog">
+    <div class="form">
+      <div class="dialog-head">
+        <h2>Order from any MCP assistant</h2>
+        <button type="button" class="ghost xs icon-only" data-close aria-label="Close">✕</button>
+      </div>
+      <p class="small muted">Twiggy's MCP server speaks Streamable HTTP. Add it to Cursor, MCP Inspector or any client
+        that supports remote servers with a bearer header.</p>
+      <button class="primary" id="btnNewToken">Create an MCP token</button>
+      <pre id="mcpConfig" class="code" hidden></pre>
+      <div class="actions"><button class="ghost" id="btnCopyMcp" hidden>Copy config</button><button class="ghost"
+          data-close>Close</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="groupDialog">
+    <div class="form">
+      <div class="dialog-head">
+        <h2>Group order</h2>
+        <button type="button" class="ghost xs icon-only" data-close aria-label="Close">✕</button>
+      </div>
+      <p class="small muted">Share this link. Friends can add dishes from your cart's restaurant; your diet and allergen
+        rules still apply, and only you can place the order.</p>
+      <input id="groupLink" readonly aria-label="Group order link">
+      <div class="actions"><button class="ghost danger-ghost" id="btnStopGroup">Stop sharing</button><button
+          class="primary" id="btnCopyGroup">Copy link</button></div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span class="footer-brand">Twiggy Genie</span>
+    <span class="footer-sep" aria-hidden="true">•</span>
+    <strong class="footer-name">RUPALI SINGH</strong>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
