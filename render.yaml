@@ -1,0 +1,39 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL        # Neon/Supabase Postgres URL; leave unset for SQLite (resets on redeploy)
+        sync: false
+      - key: LLM_API_KEY         # Groq or Gemini key; unset = rules planner
+        sync: false
+      # Gemini through its OpenAI-compatible endpoint. For Groq use https://api.groq.com/openai/v1,
+      # openai/gpt-oss-120b and prices 0.33 / 0.71.
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      # Free-tier Gemini models with tool calling, tried in order: an overloaded or rate-limited model is
+      # skipped for LLM_COOLDOWN_SECONDS (less after a timeout) and the next one answers. One user message
+      # waits at most LLM_TURN_SECONDS (12) for all of them together, which also caps the 30 s limits below.
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: LLM_FALLBACK_MODELS
+        value: gemini-3.8-flash,gemini-helium
+      # Lowest thinking level each model allows (3.8-flash has no "minimal"); helium defaults to "high", which
+      # streamed nothing for longer than the chunk timeout. The two fallbacks also get more time.
+      - key: LLM_REASONING_EFFORT
+        value: gemini-3.5-flash-lite=minimal,gemini-3.8-flash=low,gemini-helium=minimal
+      - key: LLM_MODEL_TIMEOUTS
+        value: gemini-3.8-flash=30,gemini-helium=30
+      # Paid-tier list prices (USD per 1M input/output tokens), used only for the cost numbers in evals.
+      # The free tier itself costs nothing.
+      - key: LLM_MODEL_PRICES
+        value: gemini-3.5-flash-lite=0.30/2.50,gemini-3.8-flash=0.75/3.75,gemini-helium=1.50/7.50
+      - key: LLM_PRICE_IN_PER_M
+        value: "0.30"
+      - key: LLM_PRICE_OUT_PER_M
+        value: "2.50"
+      - key: SIM_SECONDS_PER_MINUTE
+        value: "2"
